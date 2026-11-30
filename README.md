@@ -58,6 +58,8 @@ For local runs, put these in `.env`. On Vercel, add them under Project Settings 
 
 ## Deploy to Vercel
 
+The live demo already runs from this repository: every push to `main` redeploys https://sideline-sheet.vercel.app on its own. To host your own copy, use one of these options.
+
 **Option A: from GitHub**
 
 1. On vercel.com, click **Add New → Project** and import this repository.
