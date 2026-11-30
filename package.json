@@ -1,0 +1,13 @@
+{
+  "name": "sideline-sheet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn youth league registration forms into one-page coach sheets, using private AI on NEAR AI Cloud.",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

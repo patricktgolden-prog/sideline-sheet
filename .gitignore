@@ -1,0 +1,12 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# System and tool files
+.DS_Store
+.vercel
+node_modules
+
+# Local deploy secrets
+.deploy-access-code.txt

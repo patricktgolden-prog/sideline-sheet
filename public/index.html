@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sideline Sheet</title>
+<!-- Fonts load from Google. For a fully offline office computer, self-host these two fonts or delete this line; the fallbacks still work. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #FFFFFF;
+  --ink: #1B2236;
+  --muted: #5A6478;
+  --line: #E3E8EF;
+  --panel: #F6F8FA;
+  --accent: #E8703A;
+  --pending: #B4501E;
+  --ok: #1F7A4D;
+  --stop: #B3261E;
+  --display: "Barlow Condensed", "Arial Narrow", Inter, system-ui, sans-serif;
+  --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151F;
+    --ink: #E7EBF2;
+    --muted: #A2ACBD;
+    --line: #2A3243;
+    --panel: #1A2130;
+    --pending: #F2A06E;
+    --ok: #63C795;
+    --stop: #F28B82;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 56px 24px 72px; display: flex; flex-direction: column; gap: 48px; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { margin: 0; font: 700 40px/1 var(--display); letter-spacing: .01em; }
+.lede { margin: 8px 0 0; max-width: 520px; }
+.ai-status { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
+.ai-status strong { font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); flex: none; }
+.ai-status.off .dot { background: var(--stop); }
+
+/* Buttons */
+.btn { min-height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 600; }
+.btn.small { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.link-btn { min-height: 48px; padding: 0 8px; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+/* Privacy */
+.privacy { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; border-block: 1px solid var(--line); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 32px; }
+.fact strong { display: block; font-weight: 600; margin-bottom: 4px; }
+details { font-size: 15px; }
+summary { min-height: 44px; display: flex; align-items: center; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+details p { margin: 4px 0 0; max-width: 680px; }
+
+/* Review */
+.review-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
+.review-head h2 { margin: 0; font: 700 30px/1.1 var(--display); }
+.review-head p { margin: 0; }
+.kids { list-style: none; margin: 0 0 20px; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.kid + .kid { border-top: 1px solid var(--line); }
+.kid-toggle { width: 100%; min-height: 64px; padding: 0 24px; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; font-size: 17px; }
+.kid-name { font-weight: 600; }
+.kid-meta { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+.status.pending { color: var(--pending); }
+.status.ok { color: var(--ok); display: flex; align-items: center; gap: 6px; }
+.status.checking { color: var(--muted); font-weight: 500; }
+.chev { color: var(--muted); transition: transform .15s; }
+[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.kid-body { display: flex; flex-wrap: wrap; gap: 32px 48px; padding: 8px 24px 28px; }
+.col { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.col-label { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.flag { min-height: 44px; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; cursor: pointer; }
+.flag input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--ink); }
+.flag-action { display: block; font-weight: 500; }
+.flag-quote { display: block; font-size: 14px; color: var(--muted); }
+.flag-quote q { font-style: italic; }
+.approve-row { padding-top: 8px; }
+.checkitem { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.answer-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 8px 0 4px; }
+.answer-box { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 15px; }
+.mini-tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ok); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
+.mini-tag.edited { color: var(--muted); }
+.stopline { color: var(--stop); font-weight: 700; }
+.rowctl { display: inline-flex; gap: 10px; margin-left: 10px; }
+.rowctl button { border: 0; background: none; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rowctl button.danger { color: var(--stop); }
+
+/* Coach sheet: the same element shows on screen and prints */
+.sheet { padding: 20px 22px; background: var(--panel); border-radius: 12px; display: flex; flex-direction: column; gap: 14px; }
+.sheet-name { margin: 0; font-size: 18px; font-weight: 700; }
+.sheet-alert { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--stop); font-weight: 700; font-size: 17px; }
+.sheet-rows { margin: 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px 16px; font-size: 15px; }
+.sheet-rows dt { color: var(--muted); }
+.sheet-rows dd { margin: 0; }
+.sheet-rows strong { font-weight: 600; }
+.sheet-rows .detail { display: block; }
+
+#print-sheets { display: none; }
+.resume { border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.resume h2 { margin: 0; font: 700 24px/1.1 var(--display); }
+.resume p { margin: 0; }
+.start { display: flex; flex-direction: column; gap: 16px; }
+.code-row input { max-width: 220px; }
+.note-problem { color: var(--stop); font-weight: 600; }
+.saved-line { margin: 12px 0 0; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+/* Print: only the approved coach sheets, one per page, readable in black and white */
+@media print {
+  .screen { display: none !important; }
+  #print-sheets { display: block; }
+  body { background: #fff; color: #000; font-size: 13pt; }
+  .sheet { background: none; padding: 0; border-radius: 0; break-after: page; }
+  .sheet-name { font-size: 22pt; }
+  .sheet-rows { font-size: 13pt; grid-template-columns: 1.3in 1fr; }
+  .sheet-rows dt { color: #444; }
+  .sheet-alert { color: #000; border: 3px solid #000; padding: 10px 14px; font-size: 15pt; }
+  .stopline { border: 3px solid #000; padding: 8px 12px; color: #000 !important; font-size: 15pt; }
+  .mini-tag { color: #444; border-color: #999; }
+  .rowctl { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="wrap screen">
+  <header class="top">
+    <div>
+      <div class="brand">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4h6" style="stroke: var(--accent)" stroke-width="3"></path><path d="M9 10h6M9 14h6M9 18h3"></path></svg>
+        <h1>Sideline Sheet</h1>
+      </div>
+      <p class="lede muted">Turn registration forms into one-page coach sheets. No coach sees a sheet until you approve it.</p>
+    </div>
+    <div class="ai-status" id="ai-status" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="ai-status-text"><strong>Private AI ready.</strong> <span class="muted">Nothing to install.</span></span>
+    </div>
+  </header>
+
+  <section class="start" aria-label="Start a review">
+    <div class="row code-row" id="code-row" hidden>
+      <label for="code-input"><strong>Access code</strong></label>
+      <input id="code-input" class="answer-box" type="password" autocomplete="off" placeholder="Enter the code you were given">
+      <button type="button" class="btn small" id="code-btn">Unlock</button>
+      <span class="muted small" id="code-note">This demo asks for a code so strangers can't run up the AI bill.</span>
+    </div>
+    <div class="resume" id="resume-card" hidden>
+      <h2>Pick up where you left off</h2>
+      <p id="resume-text"></p>
+      <div class="row">
+        <button type="button" class="btn" id="resume-btn">Resume review</button>
+        <button type="button" class="link-btn" id="discard-btn">Delete it and start fresh</button>
+      </div>
+    </div>
+    <div class="row">
+      <input type="file" id="csv-input" accept=".csv,text/csv" hidden>
+      <input type="file" id="progress-input" accept=".json,application/json" hidden>
+      <button type="button" class="btn" id="upload-btn">Upload registration export (CSV)</button>
+      <button type="button" class="link-btn" id="sample-btn">Try it with sample data</button>
+      <button type="button" class="link-btn" id="open-progress-btn">Open a progress file</button>
+    </div>
+    <p class="muted small" id="start-note" aria-live="polite" style="margin:0"></p>
+  </section>
+
+  <section class="privacy" aria-label="What happens to your families’ information">
+    <div class="facts">
+      <div class="fact"><strong>Stays on this computer</strong><span class="muted small">Home address, insurance ID, and fee waiver get removed the moment you open the file. They never leave this computer.</span></div>
+      <div class="fact"><strong>Goes to the private AI</strong><span class="muted small">Medical and pickup notes only, one child at a time. Our server passes them along and keeps nothing.</span></div>
+      <div class="fact"><strong>Saved for 30 days</strong><span class="muted small">Your progress saves in this browser, so you can finish over several days. Download a progress file as a backup.</span></div>
+    </div>
+    <details>
+      <summary>Where does the AI run? Where does my data go?</summary>
+      <p class="muted">You install nothing. When you open a file, this page reads it inside your browser and drops home addresses, insurance IDs, and fee waivers right away. For each child, it sends the medical, contact, and pickup notes over an encrypted connection to our small server, which forwards them to NEAR AI Cloud and sends the answer straight back. That server stores nothing and never writes child details to its logs. NEAR AI Cloud runs the AI inside sealed hardware: the chip keeps each note locked, even from the people who run the servers. Your answers, edits, and approvals never leave this computer. They stay in this browser for 30 days, or until you click "Clear all data."</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="review-title">
+    <div class="review-head">
+      <h2 id="review-title">Review</h2>
+      <p class="muted small" id="summary" aria-live="polite"></p>
+    </div>
+    <ul class="kids" id="kids"></ul>
+    <div class="row" id="print-row">
+      <button type="button" class="btn" id="print-btn">Print coach sheets</button>
+      <button type="button" class="btn small" id="csv-btn" style="background:none;color:var(--ink);border:1px solid var(--line)">Download updated CSV</button>
+      <button type="button" class="link-btn" id="save-file-btn">Save progress file</button>
+      <button type="button" class="link-btn" id="clear-btn">Clear all data</button>
+      <span class="muted small" id="print-note"></span>
+    </div>
+    <p class="muted small saved-line" id="saved-line" aria-live="polite"></p>
+  </section>
+</main>
+
+<div id="print-sheets"></div>
+
+<script>
+/*
+  Sideline Sheet office review screen.
+
+  CONNECT HERE: the app calls SidelineUI.setKids(kids) every time results change
+  (after the CSV loads, and again as the AI finishes each child).
+
+  Shape of each kid:
+  {
+    id: "mateo-rivas",          // unique; letters, numbers and dashes
+    name: "Mateo Rivas",
+    checking: false,            // true while the AI is still reading this child's notes
+    flags: [                    // things the office must confirm; each becomes a checkbox
+      { id: "mateo-pickup", action: "Ask if ...", parentWrote: "Solo su mamá o su abuela.", lang: "es" }
+    ],
+    sheet: {                    // exactly what the coach sees and what prints
+      alert: "Do not release to his father",   // optional; red on screen, boxed when printed
+      rows: [
+        { label: "Allergy", value: "Peanuts. EpiPen in his backpack.", detail: "If he reacts ..." },
+        { label: "Emergency", value: "Sofia Rivas (mom), 555-0105" }
+      ]
+    }
+  }
+
+  All parent text renders as plain text (never innerHTML), so a form answer can't inject code.
+*/
+
+const state = { kids: [], open: null, approved: new Set(), answers: {}, drafts: {}, edits: {}, removed: new Set(), editing: null };
+
+const ICONS = {
+  check: '<path d="M5 12l5 5 9-10"></path>',
+  chevron: '<path d="M6 9l6 6 6-6"></path>',
+  stop: '<circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path>'
+};
+
+function icon(name, size, extraClass) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", size || 18);
+  svg.setAttribute("height", size || 18);
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.5");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  if (extraClass) svg.setAttribute("class", extraClass);
+  svg.innerHTML = ICONS[name]; // trusted constant markup only
+  return svg;
+}
+
+// Builds elements safely: strings always become text nodes.
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value === true) node.setAttribute(key, "");
+    else node.setAttribute(key, value);
+  }
+  for (const child of children.flat(Infinity)) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child);
+  }
+  return node;
+}
+
+function flagsLeft(kid) {
+  return kid.flags.filter((f) => !state.answers[f.id] || !state.answers[f.id].answer).length;
+}
+
+function firstToReview() {
+  return state.kids.find((k) => !k.checking && !state.approved.has(k.id)) || null;
+}
+
+function coachSheet(kid, forOffice) {
+  const sheet = kid.sheet || { rows: [] };
+  const rows = sheet.rows.filter((r) => forOffice || !r.removed);
+  return el("article", { class: "sheet" },
+    el("h4", { class: "sheet-name" }, kid.name),
+    sheet.alert ? el("p", { class: "sheet-alert" }, icon("stop", 20), el("span", {}, sheet.alert)) : null,
+    el("dl", { class: "sheet-rows" },
+      rows.map((row) => {
+        if (row.removed && forOffice) {
+          return [
+            el("dt", { class: "muted" }, row.label),
+            el("dd", {},
+              el("span", { style: "text-decoration: line-through; color: var(--muted)" }, row.value),
+              el("span", { class: "rowctl" },
+                el("button", { type: "button", onclick: () => { state.removed.delete(row.id); render("row-" + row.id); } }, "Restore")
+              )
+            )
+          ];
+        }
+        const ddKids = [];
+        if (row.stop) ddKids.push(el("span", { class: "stopline" }, row.value));
+        else if (row.detail) ddKids.push(el("strong", {}, row.value), el("span", { class: "detail" }, row.detail));
+        else ddKids.push(row.value);
+        if (row.confirmed) ddKids.push(el("span", { class: "mini-tag" }, "Confirmed by office"));
+        if (row.edited) ddKids.push(el("span", { class: "mini-tag edited" }, "Edited by office"));
+        if (forOffice) {
+          if (state.editing === row.id) {
+            const input = el("input", { class: "answer-box", value: row.value });
+            ddKids.push(el("div", { class: "row", style: "margin-top:8px" },
+              el("button", {
+                type: "button", class: "btn small", onclick: () => {
+                  const v = input.value.trim();
+                  if (!v) return;
+                  state.edits[row.id] = { value: v };
+                  state.editing = null;
+                  render("row-" + row.id);
+                }
+              }, "Save"),
+              el("button", { type: "button", class: "link-btn", onclick: () => { state.editing = null; render("row-" + row.id); } }, "Cancel")
+            ));
+          } else {
+            const needsConfirm = row.stop || row.label === "Allergy" || row.label === "Medical";
+            ddKids.push(el("span", { class: "rowctl" },
+              el("button", { type: "button", "data-key": "row-" + row.id, onclick: () => { state.editing = row.id; render("row-" + row.id); } }, "Edit"),
+              el("button", {
+                type: "button", class: needsConfirm ? "danger" : "", onclick: () => {
+                  if (needsConfirm && !confirm("Remove this line from the coach sheet?")) return;
+                  state.removed.add(row.id);
+                  render("row-" + row.id);
+                }
+              }, "Remove")
+            ));
+          }
+        }
+        return [
+          el("dt", {}, row.label),
+          el("dd", { class: row.removed ? "muted" : "" }, ...ddKids)
+        ];
+      })
+    )
+  );
+}
+
+function approve(kid) {
+  state.approved.add(kid.id);
+  const next = firstToReview();
+  state.open = next ? next.id : null;
+  render(next ? "toggle-" + next.id : "print");
+}
+
+function flagsColumn(kid, left, approved) {
+  const col = el("div", { class: "col" });
+  if (kid.flags.length) {
+    col.append(el("h3", { class: "col-label" }, "Check with the family"));
+    for (const f of kid.flags) {
+      const item = el("div", { class: "checkitem" },
+        el("span", { class: "flag-action" }, f.action),
+        el("span", { class: "flag-quote" }, "Parent wrote: ", el("q", { lang: f.lang || null }, f.parentWrote))
+      );
+      const saved = state.answers[f.id];
+      if (saved && saved.answer) {
+        item.append(
+          el("span", { class: "answer-label" }, "What the family said"),
+          el("span", {}, saved.answer),
+          el("span", { class: "mini-tag" }, "Confirmed by office")
+        );
+      } else {
+        const input = el("input", {
+          class: "answer-box",
+          "data-key": "answer-" + f.id,
+          placeholder: "What the family said",
+          value: state.drafts[f.id] || "",
+          oninput: (e) => { state.drafts[f.id] = e.target.value; btn.disabled = !e.target.value.trim(); }
+        });
+        const btn = el("button", {
+          type: "button",
+          class: "btn small",
+          disabled: !(state.drafts[f.id] || "").trim(),
+          onclick: () => {
+            const v = (state.drafts[f.id] || "").trim();
+            if (!v) return;
+            state.answers[f.id] = { answer: v };
+            delete state.drafts[f.id];
+            window.SidelineUI.setKids(kidsFromData(window.__last)); // rebuilds the coach view with the answer
+            render("approve-" + kid.id);
+          }
+        }, "Save");
+        item.append(el("label", { class: "answer-label" }, "What the family said"), input, el("div", { class: "row", style: "margin-top:8px" }, btn));
+      }
+      col.append(item);
+    }
+  } else {
+    col.append(el("p", { class: "muted small", style: "margin:0" }, "Nothing to check for this child."));
+  }
+  col.append(el("div", { class: "approve-row" },
+    el("button", {
+      type: "button",
+      class: "btn small",
+      "data-key": "approve-" + kid.id,
+      disabled: left > 0 || approved,
+      onclick: () => approve(kid)
+    }, approved ? "Approved" : "Approve sheet")
+  ));
+  return col;
+}
+
+function kidRow(kid) {
+  if (kid.checking) {
+    return el("li", { class: "kid" },
+      el("div", { class: "kid-toggle", style: "cursor: default" },
+        el("span", { class: "kid-name" }, kid.name),
+        el("span", { class: "kid-meta" }, el("span", { class: "status checking" }, "Checking…"))
+      )
+    );
+  }
+  const isOpen = state.open === kid.id;
+  const left = flagsLeft(kid);
+  const approved = state.approved.has(kid.id);
+  const panelId = "kid-panel-" + kid.id;
+  const status = approved
+    ? el("span", { class: "status ok" }, icon("check", 16), "Approved")
+    : el("span", { class: "status pending" }, left === 0 ? "Ready to approve" : left + " to check");
+  const li = el("li", { class: "kid" },
+    el("button", {
+      type: "button",
+      class: "kid-toggle",
+      "aria-expanded": String(isOpen),
+      "aria-controls": panelId,
+      "data-key": "toggle-" + kid.id,
+      onclick: () => { state.open = isOpen ? null : kid.id; render(); }
+    },
+      el("span", { class: "kid-name" }, kid.name),
+      el("span", { class: "kid-meta" }, status, icon("chevron", 18, "chev"))
+    )
+  );
+  if (isOpen) {
+    li.append(el("div", { class: "kid-body", id: panelId },
+      flagsColumn(kid, left, approved),
+      el("div", { class: "col" }, el("h3", { class: "col-label" }, "What the coach sees"), coachSheet(kid, true))
+    ));
+  }
+  return li;
+}
+
+function render(focusKey) {
+  const active = document.activeElement;
+  const keep = focusKey || (active && active.dataset ? active.dataset.key : null);
+  const kids = state.kids;
+  const total = kids.length;
+  const checking = kids.filter((k) => k.checking).length;
+  const approvedCount = kids.filter((k) => state.approved.has(k.id)).length;
+  const toCheck = kids
+    .filter((k) => !k.checking && !state.approved.has(k.id))
+    .reduce((n, k) => n + flagsLeft(k), 0);
+
+  const list = document.getElementById("kids");
+  const printRow = document.getElementById("print-row");
+  const summary = document.getElementById("summary");
+
+  if (total === 0) {
+    list.hidden = true;
+    printRow.hidden = true;
+    summary.textContent = "Upload this season’s export to start.";
+  } else {
+    list.hidden = false;
+    printRow.hidden = false;
+    summary.textContent =
+      total + (total === 1 ? " kid. " : " kids. ") +
+      (checking ? checking + " still checking. " : "") +
+      toCheck + " to check. " + approvedCount + " approved.";
+    list.replaceChildren(...kids.map(kidRow));
+  }
+
+  const ready = total > 0 && approvedCount === total;
+  const printBtn = document.getElementById("print-btn");
+  printBtn.disabled = !ready;
+  printBtn.setAttribute("data-key", "print");
+  document.getElementById("print-note").textContent = ready
+    ? "All sheets approved."
+    : approvedCount + " of " + total + " approved. Approve every sheet to print.";
+
+  document.getElementById("print-sheets").replaceChildren(
+    ...kids.filter((k) => state.approved.has(k.id)).map((k) => coachSheet(k, false))
+  );
+
+  if (keep) {
+    const target = document.querySelector('[data-key="' + CSS.escape(keep) + '"]');
+    if (target && !target.disabled) target.focus();
+  }
+}
+
+window.SidelineUI = {
+  setKids(kids) {
+    state.kids = kids || [];
+    const ids = new Set(state.kids.map((k) => k.id));
+    for (const id of [...state.approved]) if (!ids.has(id)) state.approved.delete(id);
+    if (!state.open || !ids.has(state.open)) {
+      const next = firstToReview();
+      state.open = next ? next.id : null;
+    }
+    render();
+  },
+  setAiStatus(isReady) {
+    const box = document.getElementById("ai-status");
+    const text = document.getElementById("ai-status-text");
+    box.classList.toggle("off", !isReady);
+    text.replaceChildren(
+      isReady
+        ? el("span", {}, el("strong", {}, "Private AI ready."), " ", el("span", { class: "muted" }, "Nothing to install."))
+        : el("span", {}, el("strong", {}, "Private AI not reachable."), " ", el("span", { class: "muted" }, "Check the internet connection."))
+    );
+  },
+  getApproved() {
+    return state.kids.filter((k) => state.approved.has(k.id));
+  }
+};
+
+// ---- Browser pipeline (hosted version) ----
+// The CSV gets read here, in the browser. Home address, insurance ID, and fee
+// waiver are dropped right away. Each child's remaining notes go to /api/analyze,
+// which forwards them to NEAR AI Cloud. Progress lives only in this browser.
+
+var EMERGENCY_LINE = "If they react or have trouble breathing, follow the league emergency plan and call 911.";
+var STORE_KEY = "sideline-sheet.review.v1";
+var CODE_KEY = "sideline-sheet.code";
+var KEEP_DAYS = 30;
+var PARALLEL = 4;
+
+var session = null;          // { createdAt, rows: [...] }  null means the page is empty
+var codeRequired = false;
+var savedMessage = "";
+
+// ---------- small helpers ----------
+function $(id) { return document.getElementById(id); }
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function storeDel(k) { try { localStorage.removeItem(k); } catch (e) { } }
+function niceDate(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
+function niceTime(ms) { return new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
+function note(id, text, problem) { var n = $(id); n.textContent = text || ""; n.classList.toggle("note-problem", !!problem); }
+
+function slug(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "kid";
+}
+function runStamp(iso) {
+  var t = Date.parse(iso || "");
+  if (isNaN(t)) t = Date.now();
+  return Math.floor(t / 1000);
+}
+
+// ---------- CSV reading (in the browser) ----------
+function parseCSV(text) {
+  var rows = [], row = [], field = "", inQ = false;
+  text = String(text || "").replace(/^﻿/, "");
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+    else if (c !== "\r") field += c;
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ""; }); });
+}
+function normHead(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+
+// Only these columns survive. Everything else (address, insurance, fee waiver) is dropped here.
+var KEEP = [
+  { key: "name", label: "child name", match: function (n) { return n === "child name"; } },
+  { key: "age", label: "age", match: function (n) { return n === "age"; } },
+  { key: "team", label: "team", match: function (n) { return n === "team"; } },
+  { key: "coach", label: "coach", match: function (n) { return n === "coach"; } },
+  { key: "medical", label: "allergies and medical notes", match: function (n) { return n.indexOf("allergies") === 0; } },
+  { key: "contacts", label: "emergency contacts", match: function (n) { return n.indexOf("emergency") === 0; } },
+  { key: "pickup", label: "pickup notes", match: function (n) { return n.indexOf("pickup") === 0; } }
+];
+function rowsFromCSV(text) {
+  var table = parseCSV(text);
+  if (table.length < 2) throw new Error("The file needs a header row plus at least one child.");
+  var heads = table[0].map(normHead);
+  var map = KEEP.map(function (col) {
+    var idx = heads.findIndex(col.match);
+    if (idx === -1) throw new Error('The file is missing the "' + col.label + '" column.');
+    return [col.key, idx];
+  });
+  var rows = [];
+  for (var r = 1; r < table.length; r++) {
+    var raw = {};
+    map.forEach(function (m) { raw[m[0]] = String(table[r][m[1]] == null ? "" : table[r][m[1]]).trim(); });
+    if (!raw.name) continue;
+    rows.push({
+      name: raw.name, age: raw.age, team: raw.team, coach: raw.coach,
+      medical_raw: raw.medical, contacts_raw: raw.contacts, pickup_raw: raw.pickup,
+      analysis: null, flags: [], status: "pending"
+    });
+  }
+  if (!rows.length) throw new Error("No children found in the file.");
+  if (rows.length > 300) throw new Error("This version handles up to 300 children per file.");
+  return rows;
+}
+
+// ---------- turning results into the review screen ----------
+function contactText(c) {
+  var parts = String(c.name || "").split(" - ");
+  if (parts.length === 2) return parts[1] + " (" + parts[0].toLowerCase() + "), " + (c.phone || "");
+  return (c.name || "Contact") + ", " + (c.phone || "");
+}
+function toKid(r, stamp, seq) {
+  var a = r.analysis || {};
+  var id = slug(r.name) + "-" + stamp + (seq ? "-" + seq : "");
+  var flags = (r.flags || []).map(function (f, i) {
+    return {
+      id: id + "-flag-" + i,
+      action: f.issue || "Confirm this with the family.",
+      parentWrote: f.exact_words || "(nothing written on the form)",
+      lang: /[ñáéíóúü¿¡]/i.test(f.exact_words || "") ? "es" : null,
+      section: f.section || null
+    };
+  });
+  var rows = [];
+  function addRow(key, label, value, extra) {
+    var row = Object.assign({ id: id + "-r-" + key, label: label, value: value }, extra || {});
+    var ed = state.edits[row.id];
+    if (ed) { row.value = ed.value; row.edited = true; }
+    if (state.removed.has(row.id)) row.removed = true;
+    rows.push(row);
+  }
+  if (r.status === "done" && !r.analysis) {
+    addRow("failed", "Note", "Could not check this child. Ask the office before practice.");
+    return { id: id, name: r.name, checking: false, flags: flags, sheet: { rows: rows } };
+  }
+  var rescue = false;
+  var al = a.allergies || [];
+  if (r.medical_raw === "") {
+    addRow("allergy-blank", "Allergy", "Not on form. Ask the office.");
+  } else if (al.length) {
+    al.forEach(function (x, i) {
+      var pen = /epi[\s-]?pen/i.test((x.what || "") + " " + (x.what_to_do || "") + " " + (x.exact_words || ""));
+      if (pen) rescue = true;
+      addRow("allergy-" + i, i === 0 ? "Allergy" : "Also", (pen ? "EpiPen. " : "") + [x.what, x.what_to_do].filter(function (v) { return v; }).join(". "));
+    });
+  } else if (/no allerg|^none\.?$/i.test(r.medical_raw || "")) {
+    addRow("allergy-none", "Allergy", "No allergies on form.");
+  } else {
+    addRow("allergy-unclear", "Allergy", "Check with the office before practice.");
+  }
+  (a.medical_notes || []).forEach(function (x, i) {
+    addRow("medical-" + i, "Medical", x.note || "");
+    if (/epi[\s-]?pen|\binhaler\b|\bpuffer\b|insulin/i.test(x.note || "")) rescue = true;
+  });
+  if (rescue && rows.length) rows[0].detail = EMERGENCY_LINE;
+  var cs = a.emergency_contacts || [];
+  addRow("emergency", "Emergency", cs.length ? cs.map(contactText).join("; ") : "Not on form. Ask the office.");
+  if (r.pickup_raw === "") {
+    addRow("pickup-blank", "Pickup", "Not on form. Ask the office.");
+  } else {
+    var may = (a.may_pick_up || []).map(function (x) { return x.name; }).join(", ");
+    addRow("pickup", "Pickup", may || "See form");
+  }
+  (a.may_not_pick_up || []).forEach(function (x, i) {
+    addRow("not-" + i, "May NOT pick up", String(x.name || "").replace(/\.+$/, ""), { stop: true });
+  });
+  // Office answers flow into the section each flag points at.
+  flags.forEach(function (f) {
+    var saved = state.answers[f.id];
+    if (!saved || !saved.answer) return;
+    var sec = f.section;
+    if (sec === "allergies") addRow("cf-" + f.id, "Allergy", saved.answer, { confirmed: true });
+    else if (sec === "medical") addRow("cf-" + f.id, "Medical", saved.answer, { confirmed: true });
+    else if (sec === "emergency contacts") addRow("cf-" + f.id, "Emergency", saved.answer, { confirmed: true });
+    else if (sec === "may pick up") addRow("cf-" + f.id, "Pickup", saved.answer, { confirmed: true });
+    else if (sec === "may not pick up") addRow("cf-" + f.id, "May NOT pick up", saved.answer, { confirmed: true, stop: true });
+    else addRow("cf-" + f.id, "Office note", saved.answer, { confirmed: true });
+  });
+  return { id: id, name: r.name, checking: r.status !== "done", flags: flags, sheet: { rows: rows } };
+}
+function kidsFromData(d) {
+  if (!d || !d.rows || !d.rows.length) return [];
+  var stamp = runStamp(d.createdAt);
+  var seen = {};
+  return d.rows.map(function (r) {
+    var base = slug(r.name);
+    seen[base] = (seen[base] || 0) + 1;
+    return toKid(r, stamp, seen[base] > 1 ? seen[base] : 0);
+  });
+}
+function refresh() {
+  window.__last = session;
+  window.SidelineUI.setKids(kidsFromData(session));
+}
+
+// ---------- saving progress in this browser ----------
+function snapshot() {
+  return {
+    app: "sideline-sheet", version: 1,
+    savedAt: Date.now(),
+    expiresAt: Date.now() + KEEP_DAYS * 864e5,
+    createdAt: session.createdAt,
+    rows: session.rows,
+    answers: state.answers,
+    edits: state.edits,
+    removed: Array.from(state.removed),
+    approved: Array.from(state.approved)
+  };
+}
+function persist() {
+  if (!session) return;
+  var snap = snapshot();
+  if (storeSet(STORE_KEY, JSON.stringify(snap))) {
+    savedMessage = "Saved in this browser at " + niceTime(snap.savedAt) + ". Kept until " + niceDate(snap.expiresAt) + ".";
+  } else {
+    savedMessage = "This browser won't save progress (private window?). Use \"Save progress file\" before you close the page.";
+  }
+  var line = $("saved-line");
+  if (line) line.textContent = savedMessage;
+}
+function validSnapshot(s) {
+  return s && s.app === "sideline-sheet" && Array.isArray(s.rows) && s.rows.length && s.createdAt;
+}
+function loadSnapshot(s) {
+  session = { createdAt: s.createdAt, rows: s.rows };
+  state.answers = s.answers || {};
+  state.edits = s.edits || {};
+  state.removed = new Set(s.removed || []);
+  state.approved = new Set(s.approved || []);
+  state.drafts = {};
+  state.open = null;
+  $("resume-card").hidden = true;
+  refresh();
+  runChecks(); // finishes any child that was still being checked when the page closed
+}
+function readSaved() {
+  var raw = storeGet(STORE_KEY);
+  if (!raw) return null;
+  try {
+    var s = JSON.parse(raw);
+    if (!validSnapshot(s)) return null;
+    if (s.expiresAt && s.expiresAt < Date.now()) { storeDel(STORE_KEY); return "expired"; }
+    return s;
+  } catch (e) { return null; }
+}
+function clearEverything() {
+  session = null;
+  state.answers = {}; state.edits = {}; state.drafts = {};
+  state.removed = new Set(); state.approved = new Set(); state.open = null;
+  storeDel(STORE_KEY);
+  savedMessage = "";
+  window.SidelineUI.setKids([]);
+  $("saved-line").textContent = "";
+  note("start-note", "");
+}
+
+// Save after every change on the screen (answers, edits, approvals).
+var drawScreen = render;
+render = function () {
+  drawScreen.apply(this, arguments);
+  persist();
+};
+
+// ---------- talking to the private AI ----------
+function code() { return storeGet(CODE_KEY) || ""; }
+function needCode() { return codeRequired && !code(); }
+function askForCode(msg) {
+  $("code-row").hidden = false;
+  if (msg) note("code-note", msg, true);
+  $("code-input").focus();
+}
+
+function checkOne(row) {
+  return fetch("/api/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-access-code": code() },
+    body: JSON.stringify({ kid: { name: row.name, age: row.age, team: row.team, coach: row.coach, medical: row.medical_raw, contacts: row.contacts_raw, pickup: row.pickup_raw } })
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      if (r.status === 401) { var e = new Error("code"); e.code = 401; throw e; }
+      if (!r.ok) throw new Error(d.error || "The AI could not check this child.");
+      return d;
+    });
+  });
+}
+
+var running = false;
+function runChecks() {
+  if (running || !session) return;
+  if (needCode()) { askForCode("Enter the access code to check these children."); return; }
+  var mine = session;
+  var queue = mine.rows.filter(function (r) { return r.status !== "done"; });
+  if (!queue.length) return;
+  running = true;
+  queue.forEach(function (r) { r.status = "pending"; });
+  var stopForCode = false;
+  function worker() {
+    var row = queue.shift();
+    if (!row || stopForCode || session !== mine) return Promise.resolve();
+    row.status = "reading";
+    return checkOne(row).then(function (d) {
+      row.analysis = d.analysis || null;
+      row.flags = d.flags || [];
+      row.status = "done";
+      window.SidelineUI.setAiStatus(true);
+    }).catch(function (e) {
+      if (e.code === 401) { stopForCode = true; row.status = "pending"; storeDel(CODE_KEY); return; }
+      row.analysis = null;
+      row.flags = [{ type: "missing", issue: "Check this child again before approving.", exact_words: "", section: null }];
+      row.status = "done";
+      if (/reach|fetch|network|too long/i.test(String(e.message))) window.SidelineUI.setAiStatus(false);
+    }).then(function () {
+      if (session === mine) refresh();
+      return worker();
+    });
+  }
+  var workers = [];
+  for (var i = 0; i < PARALLEL; i++) workers.push(worker());
+  refresh();
+  Promise.all(workers).then(function () {
+    running = false;
+    if (stopForCode) { askForCode("That access code didn't work. Try again."); return; }
+    var failed = mine.rows.filter(function (r) { return r.status === "done" && !r.analysis; }).length;
+    note("start-note", failed ? failed + (failed === 1 ? " child" : " children") + " couldn't be checked. Click \"Check failed children again.\"" : "", failed > 0);
+    showRetry(failed > 0);
+  });
+}
+function showRetry(on) {
+  var b = $("retry-btn");
+  if (!b) {
+    b = el("button", { type: "button", class: "link-btn", id: "retry-btn", onclick: function () {
+      session.rows.forEach(function (r) { if (r.status === "done" && !r.analysis) { r.status = "pending"; r.flags = []; } });
+      showRetry(false);
+      note("start-note", "");
+      runChecks();
+    } }, "Check failed children again");
+    $("print-row").prepend(b);
+  }
+  b.hidden = !on;
+}
+
+// ---------- starting a review ----------
+function startFromCSV(text, label) {
+  if (session && !confirm("Start a new review? The current one will be replaced. Save a progress file first if you want to keep it.")) return;
+  var rows;
+  try { rows = rowsFromCSV(text); } catch (e) { note("start-note", "Problem with " + label + ": " + e.message, true); return; }
+  clearEverything();
+  session = { createdAt: new Date().toISOString(), rows: rows };
+  $("resume-card").hidden = true;
+  note("start-note", "Checking " + rows.length + (rows.length === 1 ? " child" : " children") + " from " + label + ". Start reviewing as soon as the first one finishes.");
+  refresh();
+  runChecks();
+}
+function readFile(file, then) {
+  var reader = new FileReader();
+  reader.onload = function () { then(String(reader.result || "")); };
+  reader.onerror = function () { note("start-note", "Couldn't read that file.", true); };
+  reader.readAsText(file);
+}
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function today() { return new Date().toISOString().slice(0, 10); }
+
+// ---------- updated CSV ----------
+function csvCell(v) {
+  var s = String(v == null ? "" : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;  // stops spreadsheet apps from running a cell as a formula
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function buildCSV() {
+  var kids = kidsFromData(session);
+  var head = ["child name", "age", "team", "coach", "allergies and medical notes", "emergency contacts", "pickup notes",
+    "office answers", "coach sheet: watch for", "coach sheet: emergency", "coach sheet: may pick up", "coach sheet: may not pick up",
+    "checks still open", "review status"];
+  var lines = [head.map(csvCell).join(",")];
+  session.rows.forEach(function (r, i) {
+    var k = kids[i];
+    var live = k.sheet.rows.filter(function (x) { return !x.removed; });
+    function pick(labels) { return live.filter(function (x) { return labels.indexOf(x.label) !== -1; }).map(function (x) { return x.value; }).join("; "); }
+    var answers = k.flags.filter(function (f) { return state.answers[f.id] && state.answers[f.id].answer; })
+      .map(function (f) { return f.action + " " + state.answers[f.id].answer; }).join(" | ");
+    var open = k.checking ? "" : flagsLeft(k);
+    var status = k.checking ? "Still checking" : state.approved.has(k.id) ? "Approved" : open === 0 ? "Ready to approve" : "Needs review";
+    lines.push([r.name, r.age, r.team, r.coach, r.medical_raw, r.contacts_raw, r.pickup_raw, answers,
+      pick(["Allergy", "Also", "Medical", "Office note", "Note"]), pick(["Emergency"]), pick(["Pickup"]), pick(["May NOT pick up"]),
+      open, status].map(csvCell).join(","));
+  });
+  return "﻿" + lines.join("\r\n") + "\r\n";
+}
+
+// ---------- buttons ----------
+$("upload-btn").addEventListener("click", function () {
+  if (needCode()) { askForCode("Enter the access code first."); return; }
+  $("csv-input").click();
+});
+$("csv-input").addEventListener("change", function (e) {
+  var file = e.target.files[0];
+  e.target.value = "";
+  if (file) readFile(file, function (t) { startFromCSV(t, file.name); });
+});
+$("sample-btn").addEventListener("click", function () {
+  if (needCode()) { askForCode("Enter the access code first."); return; }
+  fetch("samples/messy-registration.csv")
+    .then(function (r) { if (!r.ok) throw new Error("sample file missing"); return r.text(); })
+    .then(function (t) { startFromCSV(t, "the sample data (12 made-up kids)"); })
+    .catch(function (e) { note("start-note", "Problem loading the sample: " + e.message, true); });
+});
+$("open-progress-btn").addEventListener("click", function () { $("progress-input").click(); });
+$("progress-input").addEventListener("change", function (e) {
+  var file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  readFile(file, function (t) {
+    var s;
+    try { s = JSON.parse(t); } catch (err) { s = null; }
+    if (!validSnapshot(s)) { note("start-note", "That isn't a Sideline Sheet progress file.", true); return; }
+    if (session && !confirm("Replace the current review with this progress file?")) return;
+    loadSnapshot(s);
+    note("start-note", "Opened " + file.name + ", saved " + niceDate(s.savedAt) + ".");
+  });
+});
+$("resume-btn").addEventListener("click", function () {
+  var s = readSaved();
+  if (s && s !== "expired") loadSnapshot(s);
+});
+$("discard-btn").addEventListener("click", function () {
+  if (!confirm("Delete the saved review from this browser? This can't be undone.")) return;
+  storeDel(STORE_KEY);
+  $("resume-card").hidden = true;
+  note("start-note", "Saved review deleted.");
+});
+$("save-file-btn").addEventListener("click", function () {
+  if (!session) return;
+  download("sideline-sheet-progress-" + today() + ".json", JSON.stringify(snapshot(), null, 1), "application/json");
+  note("start-note", "Progress file downloaded. It contains children's medical and pickup notes, so keep it somewhere private.");
+});
+$("csv-btn").addEventListener("click", function () {
+  if (!session) return;
+  download("sideline-sheet-updated-" + today() + ".csv", buildCSV(), "text/csv;charset=utf-8");
+});
+$("print-btn").addEventListener("click", function () { window.print(); });
+$("clear-btn").addEventListener("click", function () {
+  if (!confirm("Clear all data? Every child, answer, and approval on this page and in this browser will be deleted.")) return;
+  clearEverything();
+  note("start-note", "All data cleared from this browser.");
+});
+$("code-btn").addEventListener("click", function () {
+  var v = $("code-input").value.trim();
+  if (!v) return;
+  fetch("/api/status", { headers: { "x-access-code": v } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.codeOk) { note("code-note", "That code didn't work.", true); return; }
+      storeSet(CODE_KEY, v);
+      $("code-input").value = "";
+      $("code-row").hidden = true;
+      note("start-note", "Unlocked. Upload a file or try the sample data.");
+      if (session) runChecks();
+    })
+    .catch(function () { note("code-note", "Couldn't reach the server.", true); });
+});
+$("code-input").addEventListener("keydown", function (e) { if (e.key === "Enter") $("code-btn").click(); });
+
+// ---------- first load: always start empty ----------
+render();
+(function offerResume() {
+  var s = readSaved();
+  if (s === "expired") { note("start-note", "A saved review was older than " + KEEP_DAYS + " days, so it was deleted."); return; }
+  if (!s) return;
+  var done = s.rows.length;
+  var approved = (s.approved || []).length;
+  $("resume-text").textContent = "This browser has a review from " + niceDate(s.savedAt) + " at " + niceTime(s.savedAt) + ": " +
+    done + (done === 1 ? " child, " : " children, ") + approved + " approved. It stays saved until " + niceDate(s.expiresAt) + ".";
+  $("resume-card").hidden = false;
+})();
+fetch("/api/status", { headers: { "x-access-code": code() } })
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    codeRequired = !!d.codeRequired;
+    if (codeRequired && !d.codeOk) { storeDel(CODE_KEY); $("code-row").hidden = false; }
+    window.SidelineUI.setAiStatus(!!d.keySet);
+  })
+  .catch(function () { window.SidelineUI.setAiStatus(false); });
+</script>
+</body></html>

@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+.deploy-access-code.txt
+*.command
+.DS_Store
+node_modules
