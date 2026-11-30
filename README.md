@@ -78,8 +78,18 @@ Both endpoints read the access code from an `x-access-code` header.
 
 | Endpoint | What it does |
 | --- | --- |
-| `GET /api/status` | Reports whether the server has a NEAR key, whether it needs an access code, and whether the code you sent works. |
+| `GET /api/status` | Reports whether the server has a NEAR key, whether it needs an access code, whether the code you sent works, and `safetyRules`: a self-check that runs the code safety rules (below) on made-up children and lists any that fail. |
 | `POST /api/analyze` | Takes one child's notes and returns the AI's structured reading and flags. Returns 401 for a wrong or missing code. |
+
+## Code safety rules
+
+The AI does most of the reading, but a few checks run in plain code after every answer, because the AI doesn't follow its instructions every time:
+
+* **Unnamed pickup people.** If the AI lists someone like "grandma", "our neighbor", or "su tía" as allowed to pick up a child with no real name, the app flags "Get grandma's full name and phone number." If the AI already asked only for a phone number, the app upgrades that flag instead of adding a second one.
+* **Empty pickup list.** If the family wrote pickup notes but the AI lists nobody, the app flags it, so a coach sheet never shows no one allowed to take the child home.
+* **Blank fields.** A blank medical or pickup field always gets a flag and never quietly becomes "none."
+
+No sheet prints until the office answers every flag. `GET /api/status` runs these rules on made-up children so you can confirm they work on the live site.
 
 ## Files
 
